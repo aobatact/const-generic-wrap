@@ -1,6 +1,6 @@
 [package]
 name = "const-generic-wrap"
-version = "0.3.0"
+version = "1.0.0"
 authors = ["aobatact <aobatact144@gmail.com>"]
 edition = "2021"
 rust-version = "1.56"
