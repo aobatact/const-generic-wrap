@@ -2,7 +2,8 @@
 name = "const-generic-wrap"
 version = "0.3.0"
 authors = ["aobatact <aobatact144@gmail.com>"]
-edition = "2018"
+edition = "2021"
+rust-version = "1.56"
 license = "MIT"
 keywords = ["const-generics", "no-std"]
 description = "Simple wrapper for const generics."
