@@ -25,8 +25,6 @@
 //! ```
 
 #![no_std]
-#![cfg_attr(feature = "unstable", feature(const_evaluatable_checked))]
-#![cfg_attr(feature = "unstable", feature(const_generics))]
 
 use core::cmp::Ordering;
 pub(crate) use seal::*;
@@ -157,8 +155,6 @@ wrap_impl_ints![
     (isize, WrapISIZE),
 ];
 
-#[cfg(feature = "typenum")]
-mod typenum_bridge;
 
 #[cfg(test)]
 mod tests {
