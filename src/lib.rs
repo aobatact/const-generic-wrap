@@ -35,6 +35,8 @@ mod seal {
     pub trait WrapSeal {}
     /// Seal the Constable not to be implemented with outer type.
     pub trait ConstableSeal {}
+    /// Seal the ConstOrValue not to be implemented with outer type.
+    pub trait ConstOrValueSeal<T> {}
 }
 
 /// Marker that shows it wraps const generic.
@@ -48,11 +50,14 @@ pub trait ConstWrap:
 }
 
 /// Trait that can be a wrapped const generic or a owned value.
-pub trait ConstOrValue<T>: Into<T> {
+///
+/// This trait is sealed and cannot be implemented outside this crate.
+pub trait ConstOrValue<T>: Into<T> + ConstOrValueSeal<T> {
     /// get wheter the type is const generic wrapper.
     const IS_CONST_WRAP: bool;
 }
 
+impl<T> ConstOrValueSeal<T> for T {}
 impl<T> ConstOrValue<T> for T {
     const IS_CONST_WRAP: bool = false;
 }
@@ -82,6 +87,7 @@ macro_rules! wrap_impl {
             type BaseType = $tb;
             const VALUE : $tb = T;
         }
+        impl<const T: $tb> ConstOrValueSeal<$tb> for $t<T> {}
         impl<const T: $tb> ConstOrValue<$tb> for $t<T> {
             const IS_CONST_WRAP : bool = true;
         }
@@ -171,4 +177,20 @@ mod tests {
         let m: i32 = n3.into();
         assert_eq!(3, m);
     }
+
+    #[test]
+    fn is_const_wrap() {
+        assert!(<WrapI32<3> as ConstOrValue<i32>>::IS_CONST_WRAP);
+        assert!(!<i32 as ConstOrValue<i32>>::IS_CONST_WRAP);
+    }
 }
+
+/// `ConstOrValue` is sealed.
+/// ```compile_fail
+/// use const_generic_wrap::ConstOrValue;
+/// struct NotConst(u32);
+/// impl From<NotConst> for u32 { fn from(v: NotConst) -> u32 { v.0 } }
+/// impl ConstOrValue<u32> for NotConst { const IS_CONST_WRAP: bool = true; }
+/// ```
+#[cfg(doctest)]
+struct ConstOrValueIsSealed;
