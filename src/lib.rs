@@ -53,7 +53,20 @@ pub trait ConstWrap:
 ///
 /// This trait is sealed and cannot be implemented outside this crate.
 pub trait ConstOrValue<T>: Into<T> + ConstOrValueSeal<T> {
-    /// get wheter the type is const generic wrapper.
+    /// Whether `Self` is a const generic wrapper whose value as `T` is fixed by its type.
+    ///
+    /// This is `true` for the wrapper types (such as [`WrapI32`]) converted into their
+    /// base type or a reference to it, and `false` for the identity impl `T: ConstOrValue<T>`.
+    /// The identity impl reports `false` even when `T` is itself a wrapper type,
+    /// so use [`ConstWrap`] to check whether a type is a wrapper.
+    ///
+    /// ```
+    /// use const_generic_wrap::*;
+    /// assert!(<WrapI32<3> as ConstOrValue<i32>>::IS_CONST_WRAP);
+    /// assert!(<WrapI32<3> as ConstOrValue<&i32>>::IS_CONST_WRAP);
+    /// assert!(!<i32 as ConstOrValue<i32>>::IS_CONST_WRAP);
+    /// assert!(!<WrapI32<3> as ConstOrValue<WrapI32<3>>>::IS_CONST_WRAP);
+    /// ```
     const IS_CONST_WRAP: bool;
 }
 
@@ -89,6 +102,10 @@ macro_rules! wrap_impl {
         }
         impl<const T: $tb> ConstOrValueSeal<$tb> for $t<T> {}
         impl<const T: $tb> ConstOrValue<$tb> for $t<T> {
+            const IS_CONST_WRAP : bool = true;
+        }
+        impl<'a, const T: $tb> ConstOrValueSeal<&'a $tb> for $t<T> {}
+        impl<'a, const T: $tb> ConstOrValue<&'a $tb> for $t<T> {
             const IS_CONST_WRAP : bool = true;
         }
         impl<const T: $tb> From<$t<T>> for $tb {
@@ -182,6 +199,15 @@ mod tests {
     fn is_const_wrap() {
         assert!(<WrapI32<3> as ConstOrValue<i32>>::IS_CONST_WRAP);
         assert!(!<i32 as ConstOrValue<i32>>::IS_CONST_WRAP);
+    }
+
+    #[test]
+    fn const_or_value_ref() {
+        fn get<'a, C: ConstOrValue<&'a i32>>(c: C) -> i32 {
+            *c.into()
+        }
+        assert_eq!(get(WrapI32::<5>), 5);
+        assert_eq!(get(&5), 5);
     }
 }
 
