@@ -4,7 +4,7 @@
 //! ```compile_fail
 //! struct A<N, const C : N>(N);
 //! ```
-//! With this crate we can solve this by wrapping cosnt generic.
+//! With this crate we can solve this by wrapping const generic.
 //! ```
 //! # use core::mem;
 //! # use core::ops::Add;
@@ -15,8 +15,8 @@
 //! assert_eq!(mem::size_of::<A::<u32, WrapU32<12>>>(), mem::size_of::<u32>());
 //!
 //! // you can selectively use const or non const
-//! struct B<N, C>(N, C) where C : ConstOrValue<N>, N : Constable; // or it can be C : Into<N>
-//! fn add_b<N, C>(v : B<N, C>) -> N where N : Add<Output = N> + Constable, C : ConstOrValue<N>{
+//! struct B<N, C>(N, C) where C : ConstOrValue<N>; // or it can be C : Into<N>
+//! fn add_b<N, C>(v : B<N, C>) -> N where N : Add<Output = N>, C : ConstOrValue<N>{
 //!     v.0 + v.1.into()
 //! }
 //! let b_non_const = B(31, 11);

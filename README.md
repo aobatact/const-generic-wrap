@@ -9,8 +9,10 @@ Currently 'the type of const parameters must not depend on other generic paramet
 ```compile_fail
 struct A<N, const C : N>(N);
 ```
-With this crate we can solve this by wrapping cosnt generic.
-```
+With this crate we can solve this by wrapping const generic.
+```rust
+use core::mem;
+use core::ops::Add;
 use const_generic_wrap::*;
 struct A<N, C>(N, C) where C : ConstWrap<BaseType = N>;
 // WrapU32 is ZST, so the size of A is as same as u32.
